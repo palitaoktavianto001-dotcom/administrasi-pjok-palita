@@ -6086,6 +6086,49 @@ if(berubah)save()}catch(e){}
   };
 })();
 </script>
+<script>
+  const DATA_URL = "./data.json";
+  const IS_ADMIN_DEVICE = localStorage.getItem("pjok_admin_mode") === "true";
+
+  async function loadSharedData() {
+    const res = await fetch(`${DATA_URL}?v=${Date.now()}`, { cache: "no-store" });
+    if (!res.ok) throw new Error("Gagal memuat data.json");
+    return await res.json();
+  }
+
+  function applyReadOnlyUI(readOnly) {
+    if (!readOnly) return;
+
+    document
+      .querySelectorAll("[data-action='save'], [data-action='edit'], [data-action='delete'], .btn-save, .btn-edit, .btn-delete")
+      .forEach((el) => {
+        el.disabled = true;
+        el.classList.add("hidden");
+      });
+
+    document.querySelectorAll("input, select, textarea").forEach((field) => {
+      if (field.dataset.allowPreview === "true") return;
+      field.setAttribute("readonly", "readonly");
+      if (field.tagName === "SELECT") field.disabled = true;
+    });
+  }
+
+  document.addEventListener("DOMContentLoaded", async () => {
+    try {
+      const data = await loadSharedData();
+      window.__PJOK_SHARED_DATA__ = structuredClone(data);
+      if (typeof renderApp === "function") {
+        renderApp(data);
+      } else if (typeof render === "function") {
+        render();
+      }
+    } catch (err) {
+      console.error(err);
+    } finally {
+      applyReadOnlyUI(!IS_ADMIN_DEVICE);
+    }
+  });
+</script>
 
 </body>
 </html>
