@@ -6193,10 +6193,44 @@ if(berubah)save()}catch(e){}
     }
   });
 </script>
-
+<form id="formNilaiSumatif">
+  <input name="thn_ajaran" placeholder="2026/2027" required />
+  <input name="semester" placeholder="1 atau 2" required />
+  <input name="kelas" placeholder="VII A" required />
+  <input name="no_absen" type="number" placeholder="No absen" required />
+  <input name="nama" placeholder="Nama siswa" required />
+  <input name="sum_1" type="number" step="any" placeholder="sum_1" />
+  <input name="sum_2" type="number" step="any" placeholder="sum_2" />
+  <input name="sum_3" type="number" step="any" placeholder="sum_3" />
+  <input name="sum_4" type="number" step="any" placeholder="sum_4" />
+  <input name="sum_5" type="number" step="any" placeholder="sum_5" />
+  <input name="sum_6" type="number" step="any" placeholder="sum_6" />
+  <input name="sas" type="number" step="any" placeholder="sas" />
+  <button type="submit">Simpan ke Sheets</button>
+  <p id="statusNilai"></p>
+</form>
   
 <script>
   window.PJOK_API_URL = "https://script.google.com/macros/s/AKfycbzCrEpfFe8rYoi8dOdn9LDjXk3U-Ups6TbJG0A-8tMv792OyJ_ysAyL46VTV3m16aaS/exec";
+  document.getElementById("formNilaiSumatif").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const statusEl = document.getElementById("statusNilai");
+    const payload = Object.fromEntries(new FormData(e.target).entries());
+    payload.sheet = "nilai_sumatif_sas";
+
+    statusEl.textContent = "Menyimpan...";
+    try {
+      const res = await fetch(window.PJOK_API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload),
+      });
+      const out = await res.json();
+      statusEl.textContent = out.ok ? "Tersimpan ke nilai_sumatif_sas." : "Gagal: " + (out.error || "respon tidak ok");
+    } catch (err) {
+      statusEl.textContent = "Error kirim: " + err.message;
+    }
+  });
 </script>
 
 </body>
