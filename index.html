@@ -6279,7 +6279,7 @@ if(berubah)save()}catch(e){}
   form.addEventListener("change", (e) => broadcastAll(e.target));
 })();
 </script>
-  <!-- ===== SINKRON ONLINE FIREBASE - tempel sebelum </body> ===== -->
+<!-- ===== SINKRON ONLINE FIREBASE v2 - tempel sebelum </body> ===== -->
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
@@ -6298,6 +6298,11 @@ if(berubah)save()}catch(e){}
   const asliRemove=localStorage.removeItem.bind(localStorage);
   const asliClear=localStorage.clear.bind(localStorage);
   let menerapkan=false, timer=null, terakhir="";
+  function stabil(o){
+    const hasil={};
+    Object.keys(o).sort().forEach(k=>hasil[k]=o[k]);
+    return JSON.stringify(hasil);
+  }
   function ambilSemua(){
     const o={};
     for(let i=0;i<localStorage.length;i++){
@@ -6312,45 +6317,39 @@ if(berubah)save()}catch(e){}
     timer=setTimeout(async()=>{
       try{
         const data=ambilSemua();
-        const teks=JSON.stringify(data);
+        const teks=stabil(data);
         if(teks===terakhir) return;
         terakhir=teks;
         await ref.set({data:data, diubah:Date.now()});
-        console.log("Tersimpan online");
       }catch(e){ console.warn("Gagal simpan online",e); }
-    },800);
+    },1000);
   }
   localStorage.setItem=function(k,v){ asliSet(k,v); jadwalSimpan(); };
   localStorage.removeItem=function(k){ asliRemove(k); jadwalSimpan(); };
   localStorage.clear=function(){ asliClear(); jadwalSimpan(); };
   ref.onSnapshot(async(snap)=>{
-    if(!snap.exists){
-      // Cloud masih kosong: unggah data dari perangkat ini
-      terakhir="";
-      jadwalSimpan();
-      return;
-    }
+    if(!snap.exists){ jadwalSimpan(); return; }
     const cloud=snap.data().data||{};
-    const teksCloud=JSON.stringify(cloud);
-    const teksLokal=JSON.stringify(ambilSemua());
+    const teksCloud=stabil(cloud);
+    const teksLokal=stabil(ambilSemua());
     terakhir=teksCloud;
     if(teksCloud!==teksLokal && Object.keys(cloud).length){
       menerapkan=true;
-      // hapus kunci lama yang tidak ada di cloud
       const kunciLokal=[];
       for(let i=0;i<localStorage.length;i++) kunciLokal.push(localStorage.key(i));
       kunciLokal.forEach(k=>{ if(k && !(k in cloud)) asliRemove(k); });
       Object.keys(cloud).forEach(k=>asliSet(k,cloud[k]));
       menerapkan=false;
-      if(!sessionStorage.getItem("__sinkron_reload_"+snap.data().diubah)){
-        sessionStorage.setItem("__sinkron_reload_"+snap.data().diubah,"1");
+      const tanda="__sinkron_"+snap.data().diubah;
+      if(!sessionStorage.getItem(tanda)){
+        sessionStorage.setItem(tanda,"1");
         location.reload();
       }
     }
   },e=>console.warn("Sinkron error",e));
 })();
 </script>
-<!-- ===== AKHIR SINKRON ONLINE ===== -->
+<!-- ===== AKHIR SINKRON ONLINE v2 ===== -->
 
 </body>
 </html>
