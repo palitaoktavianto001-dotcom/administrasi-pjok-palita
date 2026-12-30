@@ -6088,14 +6088,13 @@ if(berubah)save()}catch(e){}
 <script>
   const DATA_URL = "./data.json";
   const IS_ADMIN_DEVICE = localStorage.getItem("pjok_admin_mode") === "true";
-  const ALLOWED_MENU_KEYWORDS = ["kelas", "mode tampilan", "semester"];
+  const ALLOWED_KEYWORDS = ["kelas", "mode tampilan", "semester"];
 
-  function isAllowedMenuControl(el) {
+  function isAllowedMenu(el) {
     if (!el) return false;
     if (el.closest("[data-allow-readonly='true'], [data-mode-switch], .mode-switch, nav")) {
       return true;
     }
-
     const host = el.closest("label, .field, .form-group, .control, .toolbar, .filter-group") || el;
     const text = [
       el.textContent,
@@ -6107,8 +6106,7 @@ if(berubah)save()}catch(e){}
       .filter(Boolean)
       .join(" ")
       .toLowerCase();
-
-    return ALLOWED_MENU_KEYWORDS.some((kw) => text.includes(kw));
+    return ALLOWED_KEYWORDS.some((kw) => text.includes(kw));
   }
 
   async function loadSharedData() {
@@ -6123,23 +6121,18 @@ if(berubah)save()}catch(e){}
     document
       .querySelectorAll("[data-action='save'], [data-action='edit'], [data-action='delete'], .btn-save, .btn-edit, .btn-delete")
       .forEach((el) => {
-        if (isAllowedMenuControl(el)) return;
+        if (isAllowedMenu(el)) return;
         el.disabled = true;
         el.classList.add("hidden");
       });
 
     document.querySelectorAll("input, textarea, select").forEach((field) => {
-      if (field.dataset.allowPreview === "true" || isAllowedMenuControl(field)) {
+      if (field.dataset.allowPreview === "true" || isAllowedMenu(field)) {
         field.removeAttribute("readonly");
         field.disabled = false;
         return;
       }
-
-      if (field.tagName === "SELECT") {
-        // Biarkan dropdown tetap aktif jika berada di bar filter/menu; kunci hanya jika bukan kontrol navigasi
-        return;
-      }
-
+      if (field.tagName === "SELECT") return;
       if (field.type === "radio" || field.type === "checkbox") return;
       field.setAttribute("readonly", "readonly");
     });
@@ -6153,7 +6146,6 @@ if(berubah)save()}catch(e){}
       console.error(err);
     } finally {
       applyReadOnlyUI(!IS_ADMIN_DEVICE);
-      // Pantau perubahan tab/menu agar tombol aksi di menu baru tetap terkunci
       const observer = new MutationObserver(() => applyReadOnlyUI(!IS_ADMIN_DEVICE));
       observer.observe(document.body, { childList: true, subtree: true });
     }
