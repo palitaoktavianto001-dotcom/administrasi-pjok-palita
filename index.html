@@ -6153,8 +6153,6 @@ if(berubah)save()}catch(e){}
 </script>
 
 <script>
-  const DATA_URL = "./data.json";
-  const IS_ADMIN_DEVICE = localStorage.getItem("pjok_admin_mode") === "true";
 
   async function loadSharedData() {
     const res = await fetch(`${DATA_URL}?v=${Date.now()}`, { cache: "no-store" });
