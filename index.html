@@ -6232,6 +6232,51 @@ if(berubah)save()}catch(e){}
     }
   });
 </script>
+<script>
+(function () {
+  const form = document.getElementById("formNilaiSumatif");
+  if (!form) return;
 
+  window.PJOK_LIVE_STATE = window.PJOK_LIVE_STATE || { absen: {}, nilai: {} };
+
+  function broadcastAll(sourceEl) {
+    const record = Object.fromEntries(new FormData(form).entries());
+    const key = `${record.thn_ajaran || ""}|${record.semester || ""}|${record.kelas || ""}|${record.no_absen || ""}`;
+    window.PJOK_LIVE_STATE.activeKey = key;
+    window.PJOK_LIVE_STATE.nilai[key] = record;
+
+    document.querySelectorAll("[data-sync]").forEach((el) => {
+      if (el === sourceEl) return;
+      const field = el.getAttribute("data-sync");
+      if (!(field in record)) return;
+      const val = record[field] ?? "";
+      if ("value" in el && !["DIV", "SPAN", "TD"].includes(el.tagName)) {
+        if (el.value !== val) el.value = val;
+      } else {
+        el.textContent = val;
+      }
+    });
+
+    document.querySelectorAll("[data-row-absen]").forEach((row) => {
+      const match =
+        String(row.getAttribute("data-row-absen")) === String(record.no_absen || "") &&
+        (!row.getAttribute("data-row-kelas") ||
+          String(row.getAttribute("data-row-kelas")) === String(record.kelas || ""));
+      row.classList.toggle("is-active-sync", match);
+      if (match) {
+        Object.entries(record).forEach(([k, v]) => {
+          const cell = row.querySelector(`[data-col="${k}"]`);
+          if (cell) cell.textContent = v;
+        });
+      }
+    });
+
+    document.dispatchEvent(new CustomEvent("pjok:live-sync", { detail: record }));
+  }
+
+  form.addEventListener("input", (e) => broadcastAll(e.target));
+  form.addEventListener("change", (e) => broadcastAll(e.target));
+})();
+</script>
 </body>
 </html>
