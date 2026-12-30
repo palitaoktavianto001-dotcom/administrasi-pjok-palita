@@ -6279,5 +6279,78 @@ if(berubah)save()}catch(e){}
   form.addEventListener("change", (e) => broadcastAll(e.target));
 })();
 </script>
+  <!-- ===== SINKRON ONLINE FIREBASE - tempel sebelum </body> ===== -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+(function(){
+  const firebaseConfig={
+    apiKey:"AIzaSyBa0cMK_ij_Q6x8E_UTHin5v-No2GTfbtI",
+    authDomain:"administrasi-pjok-palita.firebaseapp.com",
+    projectId:"administrasi-pjok-palita",
+    storageBucket:"administrasi-pjok-palita.firebasestorage.app",
+    messagingSenderId:"536302189145",
+    appId:"1:536302189145:web:f7afc856260c584caccf48"
+  };
+  firebase.initializeApp(firebaseConfig);
+  const ref=firebase.firestore().collection("data").doc("utama");
+  const asliSet=localStorage.setItem.bind(localStorage);
+  const asliRemove=localStorage.removeItem.bind(localStorage);
+  const asliClear=localStorage.clear.bind(localStorage);
+  let menerapkan=false, timer=null, terakhir="";
+  function ambilSemua(){
+    const o={};
+    for(let i=0;i<localStorage.length;i++){
+      const k=localStorage.key(i);
+      if(k && !k.startsWith("__sinkron")) o[k]=localStorage.getItem(k);
+    }
+    return o;
+  }
+  function jadwalSimpan(){
+    if(menerapkan) return;
+    clearTimeout(timer);
+    timer=setTimeout(async()=>{
+      try{
+        const data=ambilSemua();
+        const teks=JSON.stringify(data);
+        if(teks===terakhir) return;
+        terakhir=teks;
+        await ref.set({data:data, diubah:Date.now()});
+        console.log("Tersimpan online");
+      }catch(e){ console.warn("Gagal simpan online",e); }
+    },800);
+  }
+  localStorage.setItem=function(k,v){ asliSet(k,v); jadwalSimpan(); };
+  localStorage.removeItem=function(k){ asliRemove(k); jadwalSimpan(); };
+  localStorage.clear=function(){ asliClear(); jadwalSimpan(); };
+  ref.onSnapshot(async(snap)=>{
+    if(!snap.exists){
+      // Cloud masih kosong: unggah data dari perangkat ini
+      terakhir="";
+      jadwalSimpan();
+      return;
+    }
+    const cloud=snap.data().data||{};
+    const teksCloud=JSON.stringify(cloud);
+    const teksLokal=JSON.stringify(ambilSemua());
+    terakhir=teksCloud;
+    if(teksCloud!==teksLokal && Object.keys(cloud).length){
+      menerapkan=true;
+      // hapus kunci lama yang tidak ada di cloud
+      const kunciLokal=[];
+      for(let i=0;i<localStorage.length;i++) kunciLokal.push(localStorage.key(i));
+      kunciLokal.forEach(k=>{ if(k && !(k in cloud)) asliRemove(k); });
+      Object.keys(cloud).forEach(k=>asliSet(k,cloud[k]));
+      menerapkan=false;
+      if(!sessionStorage.getItem("__sinkron_reload_"+snap.data().diubah)){
+        sessionStorage.setItem("__sinkron_reload_"+snap.data().diubah,"1");
+        location.reload();
+      }
+    }
+  },e=>console.warn("Sinkron error",e));
+})();
+</script>
+<!-- ===== AKHIR SINKRON ONLINE ===== -->
+
 </body>
 </html>
