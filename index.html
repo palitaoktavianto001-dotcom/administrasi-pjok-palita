@@ -6085,7 +6085,81 @@ if(berubah)save()}catch(e){}
     return { ok: true, cls: targetCls, sem: targetSem, fase, pertemuan: pertemuanList.length, hariEfektif: dates.length, baru, diperbarui, terlewat };
   };
 })();
+<script>
+  const DATA_URL = "./data.json";
+  const IS_ADMIN_DEVICE = localStorage.getItem("pjok_admin_mode") === "true";
+  const ALLOWED_MENU_KEYWORDS = ["kelas", "mode tampilan", "semester"];
+
+  function isAllowedMenuControl(el) {
+    if (!el) return false;
+    if (el.closest("[data-allow-readonly='true'], [data-mode-switch], .mode-switch, nav")) {
+      return true;
+    }
+
+    const host = el.closest("label, .field, .form-group, .control, .toolbar, .filter-group") || el;
+    const text = [
+      el.textContent,
+      el.getAttribute("aria-label"),
+      el.getAttribute("name"),
+      el.id,
+      host.textContent
+    ]
+      .filter(Boolean)
+      .join(" ")
+      .toLowerCase();
+
+    return ALLOWED_MENU_KEYWORDS.some((kw) => text.includes(kw));
+  }
+
+  async function loadSharedData() {
+    const res = await fetch(`${DATA_URL}?v=${Date.now()}`, { cache: "no-store" });
+    if (!res.ok) throw new Error("Gagal memuat data.json");
+    return await res.json();
+  }
+
+  function applyReadOnlyUI(readOnly) {
+    if (!readOnly) return;
+
+    document
+      .querySelectorAll("[data-action='save'], [data-action='edit'], [data-action='delete'], .btn-save, .btn-edit, .btn-delete")
+      .forEach((el) => {
+        if (isAllowedMenuControl(el)) return;
+        el.disabled = true;
+        el.classList.add("hidden");
+      });
+
+    document.querySelectorAll("input, textarea, select").forEach((field) => {
+      if (field.dataset.allowPreview === "true" || isAllowedMenuControl(field)) {
+        field.removeAttribute("readonly");
+        field.disabled = false;
+        return;
+      }
+
+      if (field.tagName === "SELECT") {
+        // Biarkan dropdown tetap aktif jika berada di bar filter/menu; kunci hanya jika bukan kontrol navigasi
+        return;
+      }
+
+      if (field.type === "radio" || field.type === "checkbox") return;
+      field.setAttribute("readonly", "readonly");
+    });
+  }
+
+  document.addEventListener("DOMContentLoaded", async () => {
+    try {
+      const data = await loadSharedData();
+      window.__PJOK_SHARED_DATA__ = structuredClone(data);
+    } catch (err) {
+      console.error(err);
+    } finally {
+      applyReadOnlyUI(!IS_ADMIN_DEVICE);
+      // Pantau perubahan tab/menu agar tombol aksi di menu baru tetap terkunci
+      const observer = new MutationObserver(() => applyReadOnlyUI(!IS_ADMIN_DEVICE));
+      observer.observe(document.body, { childList: true, subtree: true });
+    }
+  });
 </script>
+
 <script>
   const DATA_URL = "./data.json";
   const IS_ADMIN_DEVICE = localStorage.getItem("pjok_admin_mode") === "true";
