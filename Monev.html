@@ -381,6 +381,48 @@
 
 <script>
 const KEY = "pjok_lengkap_v1";
+(function migrateMaskedStudentNames(){
+  try{
+    const rawText=localStorage.getItem(KEY);
+    if(!rawText)return;
+    const raw=JSON.parse(rawText);
+    const nameMap=new Map();
+    const canonicalNames={"A. H. Amara":"A. H. A.","A. A. Husna":"A. A. H."};
+    const titleSurname=s=>s.toLowerCase().replace(/\b([a-z])/g,(m,c)=>c.toUpperCase()).replace(/-([a-z])/g,(m,c)=>"-"+c.toUpperCase()).replace(/(['’])([a-z])/g,(m,q,c)=>q+c.toUpperCase());
+    const maskName=name=>{
+      const tokens=String(name).trim().split(/\s+/);
+      if(tokens.length<2)return name;
+      const initials=tokens.slice(0,-1).map(t=>{
+        const clean=t.replace(/[.'’]/g,"");
+        return clean ? clean[0].toUpperCase()+"." : "";
+      }).filter(Boolean);
+      const masked=[...initials,titleSurname(tokens.at(-1))].join(" ");
+      return canonicalNames[masked]||masked;
+    };
+    if(raw&&raw.students&&typeof raw.students==="object"){
+      Object.keys(raw.students).forEach(cls=>{
+        if(!Array.isArray(raw.students[cls]))return;
+        raw.students[cls]=raw.students[cls].map(name=>{
+          if(typeof name!=="string")return name;
+          nameMap.set(name,maskName(name));
+          return nameMap.get(name);
+        });
+      });
+    }
+    if(!nameMap.size)return;
+    Object.keys(canonicalNames).forEach(name=>nameMap.set(name,canonicalNames[name]));
+    const migrate=value=>{
+      if(Array.isArray(value))return value.map(migrate);
+      if(value&&typeof value==="object"){
+        const next={};
+        Object.keys(value).forEach(k=>{next[nameMap.get(k)||k]=migrate(value[k]);});
+        return next;
+      }
+      return typeof value==="string"?(nameMap.get(value)||value):value;
+    };
+    localStorage.setItem(KEY,JSON.stringify(migrate(raw)));
+  }catch(e){}
+})();
 const __SEED={
   "app": "PJOK",
   "versi": 19,
@@ -388,149 +430,149 @@ const __SEED={
   "data": {
     "students": {
       "Kelas 1": [
-        "AFIA HANIN AMARA",
-        "AIRA AYSILA HUSNA",
-        "AKHTAR FARZAN WIJAYA",
-        "AYLANA MUJI DEWI UTARI",
-        "AZA SHAKILA",
-        "AZELLO ALESTA AZENZIO",
-        "DAFFA DIO MAHENDRA",
-        "FATAN BAGUS RAMADHAN",
-        "FATHUR ZIDANE NURROHMAN",
-        "KHAIRUL SATRIA ELVANO",
-        "MARINKHA VALODYA",
-        "MUHAMMAD LUTHFI NURAZZAM",
-        "MUHAMMAD RIZKI ANUGRAH",
-        "NERISSA ARVIANA CAHYANI",
-        "RIFQI HAMIZAN",
-        "SHAKYALA SHANUM IRAWAN",
-        "WIDHIA PUTRI NURVIANA"
+        "A. H. A.",
+        "A. A. H.",
+        "A. F. Wijaya",
+        "A. M. D. Utari",
+        "A. Shakila",
+        "A. A. Azenzio",
+        "D. D. Mahendra",
+        "F. B. Ramadhan",
+        "F. Z. Nurrohman",
+        "K. S. Elvano",
+        "M. Valodya",
+        "M. L. Nurazzam",
+        "M. R. Anugrah",
+        "N. A. Cahyani",
+        "R. Hamizan",
+        "S. S. Irawan",
+        "W. P. Nurviana"
       ],
       "Kelas 2": [
-        "AFIZA GHANIA MUKTI",
-        "AFNAN RIZKI KURNIAWAN",
-        "AKBAR TRI RIMBAWAN",
-        "ALFARIZKY KHOIRON SAQUIL",
-        "ALFINO PUTRA NUR RAJAB",
-        "AURELLYN BELLVANIA BIANCA KEYSHA",
-        "CHASKA SABIAN PRASTYO",
-        "CHELLSEA ADINDA SARI",
-        "DEVIRA FEBRIANA",
-        "FAHIMA ALIA",
-        "HAFIZH RAFIF ALFAREZI",
-        "MUHAMAD AFKAR ALHASBI",
-        "MUHAMMAD IQBAL RISKI SAPUTRA",
-        "MUHAMMAD RAFA AL ZAFRAN",
-        "RAZKA TAMA WIJAYA",
-        "SHIDQIA UFAIRAH",
-        "SYAKILA DEWI NAZWA",
-        "ZIDAN DESTA PRATAMA"
+        "A. G. Mukti",
+        "A. R. Kurniawan",
+        "A. T. Rimbawan",
+        "A. K. Saquil",
+        "A. P. N. Rajab",
+        "A. B. B. Keysha",
+        "C. S. Prastyo",
+        "C. A. Sari",
+        "D. Febriana",
+        "F. Alia",
+        "H. R. Alfarezi",
+        "M. A. Alhasbi",
+        "M. I. R. Saputra",
+        "M. R. A. Zafran",
+        "R. T. Wijaya",
+        "S. Ufairah",
+        "S. D. Nazwa",
+        "Z. D. Pratama"
       ],
       "Kelas 3": [
-        "ABRISAM BRYAN AL VARO",
-        "AHMAD AKMAL A'ROFUL AZIZ",
-        "ANINDYA AZKANIA TALITA",
-        "Arbani Yusuf Maulana",
-        "ARSYA KHOIRUL NIZAM",
-        "Ayudia Inara",
-        "Cecilia Anindita",
-        "DWI EGI MAULANA",
-        "ERLANGGA DWI PRAYOGA",
-        "ERNEST ULANI",
-        "FAYZA DESMAFITO MAHESWARI",
-        "FELISA ADINDA ZAHRANI",
-        "Fero Firyatan Oktaviano",
-        "GENTA KINZA RAVINDRA",
-        "HAFIDZ SHOFWAN AL-FARIZI",
-        "JOVANDRA ESTU GUSTI",
-        "KAYRA FRYSKYKA SAHWA",
-        "M. SALAFUDDIN",
-        "MUHAMAD REZA APRIYANTO",
-        "MUHAMMAD ALVIN RAJENDRA",
-        "MUHAMMAD FATAN ALFARO",
-        "MUHAMMAD NAJIB FIRDAUS",
-        "Praditiya Adham",
-        "Praditiyo Anas",
-        "Rifki Danu Vahista",
-        "RIO DWI SAPUTRA",
-        "SOFIA INTAN PUTRI"
+        "A. B. A. Varo",
+        "A. A. A. Aziz",
+        "A. A. Talita",
+        "A. Y. Maulana",
+        "A. K. Nizam",
+        "A. Inara",
+        "C. Anindita",
+        "D. E. Maulana",
+        "E. D. Prayoga",
+        "E. Ulani",
+        "F. D. Maheswari",
+        "F. A. Zahrani",
+        "F. F. Oktaviano",
+        "G. K. Ravindra",
+        "H. S. Al-Farizi",
+        "J. E. Gusti",
+        "K. F. Sahwa",
+        "M. Salafuddin",
+        "M. R. Apriyanto",
+        "M. A. Rajendra",
+        "M. F. Alfaro",
+        "M. N. Firdaus",
+        "P. Adham",
+        "P. Anas",
+        "R. D. Vahista",
+        "R. D. Saputra",
+        "S. I. Putri"
       ],
       "Kelas 4": [
-        "ABDUL ROHMAN SHOLEH",
-        "Abizard Faraz Raufa",
-        "ADIB KHUSNI MUBAROK",
-        "ADITYA HAFIS PRATAMA",
-        "ADITYA REYNAND MAULANA",
-        "AHMAD AZZAM",
-        "AIDAN SYAHM",
-        "AISYAH AYUNDIA INARA",
-        "AKLEEMA SAILA SHIRLY",
-        "ALIN SURYA JALAWIJAYANI",
-        "ANISA SALSABILA RAHMA",
-        "Arjuna Praditya D'zico",
-        "ARSYA MIFTAH KUSUMA RAMADHANI",
-        "ARSYILA NABITA FARZANA",
-        "DANUR MAHESA",
-        "DIRGANTARA ADZKA PUTRA",
-        "DZAKY AKMA ALFAREL",
-        "ELISYA BELLA",
-        "GAYA GANDA WINATA",
-        "LAYYINUL MUSTAFIDAH",
-        "MARYAM AN NAFI'A",
-        "Muhammad Abyan Ainun Nadjib",
-        "Muhammad Alif Wildan Al Amin",
-        "Muhammad Alkhis Gili Jakhu",
-        "Nabil Alkhalifi Prasetyo",
-        "NAUFAL ARGIANSYAH",
-        "Raisa Ayunindyah",
-        "REVAN ADI SAPUTRA",
-        "VALENDRA NURYANO"
+        "A. R. Sholeh",
+        "A. F. Raufa",
+        "A. K. Mubarok",
+        "A. H. Pratama",
+        "A. R. Maulana",
+        "A. Azzam",
+        "A. Syahm",
+        "A. A. Inara",
+        "A. S. Shirly",
+        "A. S. Jalawijayani",
+        "A. S. Rahma",
+        "A. P. D'Zico",
+        "A. M. K. Ramadhani",
+        "A. N. Farzana",
+        "D. Mahesa",
+        "D. A. Putra",
+        "D. A. Alfarel",
+        "E. Bella",
+        "G. G. Winata",
+        "L. Mustafidah",
+        "M. A. Nafi'A",
+        "M. A. A. Nadjib",
+        "M. A. W. A. Amin",
+        "M. A. G. Jakhu",
+        "N. A. Prasetyo",
+        "N. Argiansyah",
+        "R. Ayunindyah",
+        "R. A. Saputra",
+        "V. Nuryano"
       ],
       "Kelas 5": [
-        "ADAM ABI ZAIN",
-        "ALVIAN FANDY SETYAWAN",
-        "ANGGIA KEYZA FITRIANA",
-        "Callista Maharani",
-        "CHELSSEA MEYDITA WIRANATA",
-        "EVA DWI AFRILIA",
-        "GIBRAND ABID WIBOWO",
-        "HILMA KHOIRU NABIH",
-        "LENI NUR KHALISA",
-        "LUSSYANA FEBRIAN",
-        "MUTIARA NUR AINI",
-        "PRADIPTA DZIKRY HAMIZAN",
-        "QUEENA VALENCIA RAMADHANI",
-        "RAFAEL NURDAFA WIJAYA",
-        "SHEVA ANISA PUTRI",
-        "SUCI MAHARANI",
-        "SYAFIKA AUFA MARYAM",
-        "TASYA ADEEVA PUTRI TARISKA",
-        "TRIYANA AZ ZAHRA",
-        "YUSUF RIZQI ALFATIH"
+        "A. A. Zain",
+        "A. F. Setyawan",
+        "A. K. Fitriana",
+        "C. Maharani",
+        "C. M. Wiranata",
+        "E. D. Afrilia",
+        "G. A. Wibowo",
+        "H. K. Nabih",
+        "L. N. Khalisa",
+        "L. Febrian",
+        "M. N. Aini",
+        "P. D. Hamizan",
+        "Q. V. Ramadhani",
+        "R. N. Wijaya",
+        "S. A. Putri",
+        "S. Maharani",
+        "S. A. Maryam",
+        "T. A. P. Tariska",
+        "T. A. Zahra",
+        "Y. R. Alfatih"
       ],
       "Kelas 6": [
-        "AJENG NOFIA RAMADHANI",
-        "ALISHA KHAIRA WILDA",
-        "ARYA ADI SAPUTRA",
-        "BAYU DWI SAPUTRA",
-        "DIMAS MUJIJAYANTO",
-        "IRA NURAHMADANI",
-        "KEIRA SEPTIANI",
-        "MIRA DWI SEPTYANI",
-        "MUHAMAD AL ROBI",
-        "MUHAMAD ARJUN CHEVIANO",
-        "MUHAMMAD FADHIL YAQDHAN NASRULLAH",
-        "MUHAMMAD KHOIRUN NI'AM",
-        "NAUFAL FAIRUZ AMZAR",
-        "RENKA ARTIRA ARDIANSYAH",
-        "REVAN IQBAL MAULANA",
-        "VINO BAGUS PRATAMA",
-        "WAHED ALLI ABIMANYU"
+        "A. N. Ramadhani",
+        "A. K. Wilda",
+        "A. A. Saputra",
+        "B. D. Saputra",
+        "D. Mujijayanto",
+        "I. Nurahmadani",
+        "K. Septiani",
+        "M. D. Septyani",
+        "M. A. Robi",
+        "M. A. Cheviano",
+        "M. F. Y. Nasrullah",
+        "M. K. Ni'Am",
+        "N. F. Amzar",
+        "R. A. Ardiansyah",
+        "R. I. Maulana",
+        "V. B. Pratama",
+        "W. A. Abimanyu"
       ]
     },
     "grades": {
       "Kelas 1": {
-        "AFIA HANIN AMARA": [
+        "A. H. A.": [
           90,
           80,
           80,
@@ -4714,7 +4756,7 @@ const DEFAULT_MODUL = {
     "2": [makeDefaultMod("C",2,2,"Atletik Dasar, Kebugaran & Kesehatan Remaja","Mengukur kebugaran jasmani, lari/lompat dasar, dan pencegahan risiko.","Atletik & Kebugaran ",8,"Bagaimana mengatur napas saat lari jarak menengah?","Doa, pemanasan bertahap.","Start, lari percepatan, lompat jauh, tes nadi.","Pendinginan, pencatatan hasil, doa.","Rekam data kebugaran.","1. Catat denyut nadi sebelum & sesudah.","","","4: Terukur & analitis | 3: Cukup baik | 2: Perlu peningkatan | 1: Perlu bimbingan.",""),makeDefaultMod("C",2,2,"Permainan Bola Besar","Menerapkan teknik dan taktik permainan bola besar.","Bola Besar",16,"Apa yang perlu diperhatikan saat bola besar?","Doa, baris berbaris, pemanasan, apersepsi.","Latihan bertahap bola besar, permainan penerapan, umpan balik guru.","Pendinginan, refleksi, doa penutup.","Catat hasil latihan dan kesulitan yang ditemui.","1. Tuliskan 2 hal penting dari materi hari ini.","","","4: Sangat terampil | 3: Terampil | 2: Cukup | 1: Perlu bimbingan.",""),makeDefaultMod("C",2,2,"Permainan Bola Kecil","Menerapkan teknik permainan bola kecil.","Bola Kecil",12,"Apa yang perlu diperhatikan saat bola kecil?","Doa, baris berbaris, pemanasan, apersepsi.","Latihan bertahap bola kecil, permainan penerapan, umpan balik guru.","Pendinginan, refleksi, doa penutup.","Catat hasil latihan dan kesulitan yang ditemui.","1. Tuliskan 2 hal penting dari materi hari ini.","","","4: Sangat terampil | 3: Terampil | 2: Cukup | 1: Perlu bimbingan.",""),makeDefaultMod("C",2,2,"Senam Ketangkasan & Gerak Berirama","Mempraktikkan senam ketangkasan dan gerak berirama.","Senam Ketangkasan",12,"Apa yang perlu diperhatikan saat senam ketangkasan?","Doa, baris berbaris, pemanasan, apersepsi.","Latihan bertahap senam ketangkasan, permainan penerapan, umpan balik guru.","Pendinginan, refleksi, doa penutup.","Catat hasil latihan dan kesulitan yang ditemui.","1. Tuliskan 2 hal penting dari materi hari ini.","","","4: Sangat terampil | 3: Terampil | 2: Cukup | 1: Perlu bimbingan.",""),makeDefaultMod("C",2,2,"Pencak Silat Dasar","Mempraktikkan jurus dasar pencak silat.","Pencak Silat",8,"Apa yang perlu diperhatikan saat pencak silat?","Doa, baris berbaris, pemanasan, apersepsi.","Latihan bertahap pencak silat, permainan penerapan, umpan balik guru.","Pendinginan, refleksi, doa penutup.","Catat hasil latihan dan kesulitan yang ditemui.","1. Tuliskan 2 hal penting dari materi hari ini.","","","4: Sangat terampil | 3: Terampil | 2: Cukup | 1: Perlu bimbingan.",""),makeDefaultMod("C",2,2,"Kebugaran Jasmani & P3K Dasar","Melakukan latihan kebugaran dan P3K sederhana.","Kebugaran & P3K",8,"Apa yang perlu diperhatikan saat kebugaran & p3k?","Doa, baris berbaris, pemanasan, apersepsi.","Latihan bertahap kebugaran & p3k, permainan penerapan, umpan balik guru.","Pendinginan, refleksi, doa penutup.","Catat hasil latihan dan kesulitan yang ditemui.","1. Tuliskan 2 hal penting dari materi hari ini.","","","4: Sangat terampil | 3: Terampil | 2: Cukup | 1: Perlu bimbingan.","")]
   }
 };
-const MASTER_STUDENTS = {"Kelas 1": ["AFIA HANIN AMARA", "AIRA AYSILA HUSNA", "AKHTAR FARZAN WIJAYA", "AYLANA MUJI DEWI UTARI", "AZA SHAKILA", "AZELLO ALESTA AZENZIO", "DAFFA DIO MAHENDRA", "FATAN BAGUS RAMADHAN", "FATHUR ZIDANE NURROHMAN", "KHAIRUL SATRIA ELVANO", "MARINKHA VALODYA", "MUHAMMAD LUTHFI NURAZZAM", "MUHAMMAD RIZKI ANUGRAH", "NERISSA ARVIANA CAHYANI", "RIFQI HAMIZAN", "SHAKYALA SHANUM IRAWAN", "WIDHIA PUTRI NURVIANA"], "Kelas 2": ["AFIZA GHANIA MUKTI", "AFNAN RIZKI KURNIAWAN", "AKBAR TRI RIMBAWAN", "ALFARIZKY KHOIRON SAQUIL", "ALFINO PUTRA NUR RAJAB", "AURELLYN BELLVANIA BIANCA KEYSHA", "CHASKA SABIAN PRASTYO", "CHELLSEA ADINDA SARI", "DEVIRA FEBRIANA", "FAHIMA ALIA", "HAFIZH RAFIF ALFAREZI", "MUHAMAD AFKAR ALHASBI", "MUHAMMAD IQBAL RISKI SAPUTRA", "MUHAMMAD RAFA AL ZAFRAN", "RAZKA TAMA WIJAYA", "SHIDQIA UFAIRAH", "SYAKILA DEWI NAZWA", "ZIDAN DESTA PRATAMA"], "Kelas 3": ["ABRISAM BRYAN AL VARO", "AHMAD AKMAL A'ROFUL AZIZ", "ANINDYA AZKANIA TALITA", "Arbani Yusuf Maulana", "ARSYA KHOIRUL NIZAM", "Ayudia Inara", "Cecilia Anindita", "DWI EGI MAULANA", "ERLANGGA DWI PRAYOGA", "ERNEST ULANI", "FAYZA DESMAFITO MAHESWARI", "FELISA ADINDA ZAHRANI", "Fero Firyatan Oktaviano", "GENTA KINZA RAVINDRA", "HAFIDZ SHOFWAN AL-FARIZI", "JOVANDRA ESTU GUSTI", "KAYRA FRYSKYKA SAHWA", "M. SALAFUDDIN", "MUHAMAD REZA APRIYANTO", "MUHAMMAD ALVIN RAJENDRA", "MUHAMMAD FATAN ALFARO", "MUHAMMAD NAJIB FIRDAUS", "Praditiya Adham", "Praditiyo Anas", "Rifki Danu Vahista", "RIO DWI SAPUTRA", "SOFIA INTAN PUTRI"], "Kelas 4": ["ABDUL ROHMAN SHOLEH", "Abizard Faraz Raufa", "ADIB KHUSNI MUBAROK", "ADITYA HAFIS PRATAMA", "ADITYA REYNAND MAULANA", "AHMAD AZZAM", "AIDAN SYAHM", "AISYAH AYUNDIA INARA", "AKLEEMA SAILA SHIRLY", "ALIN SURYA JALAWIJAYANI", "ANISA SALSABILA RAHMA", "Arjuna Praditya D'zico", "ARSYA MIFTAH KUSUMA RAMADHANI", "ARSYILA NABITA FARZANA", "DANUR MAHESA", "DIRGANTARA ADZKA PUTRA", "DZAKY AKMA ALFAREL", "ELISYA BELLA", "GAYA GANDA WINATA", "LAYYINUL MUSTAFIDAH", "MARYAM AN NAFI'A", "Muhammad Abyan Ainun Nadjib", "Muhammad Alif Wildan Al Amin", "Muhammad Alkhis Gili Jakhu", "Nabil Alkhalifi Prasetyo", "NAUFAL ARGIANSYAH", "Raisa Ayunindyah", "REVAN ADI SAPUTRA", "VALENDRA NURYANO"], "Kelas 5": ["ADAM ABI ZAIN", "ALVIAN FANDY SETYAWAN", "ANGGIA KEYZA FITRIANA", "Callista Maharani", "CHELSSEA MEYDITA WIRANATA", "EVA DWI AFRILIA", "GIBRAND ABID WIBOWO", "HILMA KHOIRU NABIH", "LENI NUR KHALISA", "LUSSYANA FEBRIAN", "MUTIARA NUR AINI", "PRADIPTA DZIKRY HAMIZAN", "QUEENA VALENCIA RAMADHANI", "RAFAEL NURDAFA WIJAYA", "SHEVA ANISA PUTRI", "SUCI MAHARANI", "SYAFIKA AUFA MARYAM", "TASYA ADEEVA PUTRI TARISKA", "TRIYANA AZ ZAHRA", "YUSUF RIZQI ALFATIH"], "Kelas 6": ["AJENG NOFIA RAMADHANI", "ALISHA KHAIRA WILDA", "ARYA ADI SAPUTRA", "BAYU DWI SAPUTRA", "DIMAS MUJIJAYANTO", "IRA NURAHMADANI", "KEIRA SEPTIANI", "MIRA DWI SEPTYANI", "MUHAMAD AL ROBI", "MUHAMAD ARJUN CHEVIANO", "MUHAMMAD FADHIL YAQDHAN NASRULLAH", "MUHAMMAD KHOIRUN NI'AM", "NAUFAL FAIRUZ AMZAR", "RENKA ARTIRA ARDIANSYAH", "REVAN IQBAL MAULANA", "VINO BAGUS PRATAMA", "WAHED ALLI ABIMANYU"]};
+const MASTER_STUDENTS = {"Kelas 1": ["A. H. A.", "A. A. H.", "A. F. Wijaya", "A. M. D. Utari", "A. Shakila", "A. A. Azenzio", "D. D. Mahendra", "F. B. Ramadhan", "F. Z. Nurrohman", "K. S. Elvano", "M. Valodya", "M. L. Nurazzam", "M. R. Anugrah", "N. A. Cahyani", "R. Hamizan", "S. S. Irawan", "W. P. Nurviana"], "Kelas 2": ["A. G. Mukti", "A. R. Kurniawan", "A. T. Rimbawan", "A. K. Saquil", "A. P. N. Rajab", "A. B. B. Keysha", "C. S. Prastyo", "C. A. Sari", "D. Febriana", "F. Alia", "H. R. Alfarezi", "M. A. Alhasbi", "M. I. R. Saputra", "M. R. A. Zafran", "R. T. Wijaya", "S. Ufairah", "S. D. Nazwa", "Z. D. Pratama"], "Kelas 3": ["A. B. A. Varo", "A. A. A. Aziz", "A. A. Talita", "A. Y. Maulana", "A. K. Nizam", "A. Inara", "C. Anindita", "D. E. Maulana", "E. D. Prayoga", "E. Ulani", "F. D. Maheswari", "F. A. Zahrani", "F. F. Oktaviano", "G. K. Ravindra", "H. S. Al-Farizi", "J. E. Gusti", "K. F. Sahwa", "M. Salafuddin", "M. R. Apriyanto", "M. A. Rajendra", "M. F. Alfaro", "M. N. Firdaus", "P. Adham", "P. Anas", "R. D. Vahista", "R. D. Saputra", "S. I. Putri"], "Kelas 4": ["A. R. Sholeh", "A. F. Raufa", "A. K. Mubarok", "A. H. Pratama", "A. R. Maulana", "A. Azzam", "A. Syahm", "A. A. Inara", "A. S. Shirly", "A. S. Jalawijayani", "A. S. Rahma", "A. P. D'Zico", "A. M. K. Ramadhani", "A. N. Farzana", "D. Mahesa", "D. A. Putra", "D. A. Alfarel", "E. Bella", "G. G. Winata", "L. Mustafidah", "M. A. Nafi'A", "M. A. A. Nadjib", "M. A. W. A. Amin", "M. A. G. Jakhu", "N. A. Prasetyo", "N. Argiansyah", "R. Ayunindyah", "R. A. Saputra", "V. Nuryano"], "Kelas 5": ["A. A. Zain", "A. F. Setyawan", "A. K. Fitriana", "C. Maharani", "C. M. Wiranata", "E. D. Afrilia", "G. A. Wibowo", "H. K. Nabih", "L. N. Khalisa", "L. Febrian", "M. N. Aini", "P. D. Hamizan", "Q. V. Ramadhani", "R. N. Wijaya", "S. A. Putri", "S. Maharani", "S. A. Maryam", "T. A. P. Tariska", "T. A. Zahra", "Y. R. Alfatih"], "Kelas 6": ["A. N. Ramadhani", "A. K. Wilda", "A. A. Saputra", "B. D. Saputra", "D. Mujijayanto", "I. Nurahmadani", "K. Septiani", "M. D. Septyani", "M. A. Robi", "M. A. Cheviano", "M. F. Y. Nasrullah", "M. K. Ni'Am", "N. F. Amzar", "R. A. Ardiansyah", "R. I. Maulana", "V. B. Pratama", "W. A. Abimanyu"]};
 
 const defaultMeta = () => ({ pemda: "PEMERINTAH KABUPATEN GROBOGAN", sekolah: "SD NEGERI 3 SINDUREJO", alamat: "Alamat : Jl. Anggrek No. 7 Kedungmulyo, Desa Sindurejo, Toroh", kontak: "Email : sdn3sindurejo@gmail.com, NPSN : 20313513", ta: "2026-2027", tgl: "Sindurejo, 20 Desember 2026", kepsek: "SUGIARTO, S.Pd.SD", nipKepsek: "198503092006041005", jabKepsek: "Kepala Sekolah", guru: "PALITA JOKO OKTAVIANTO, S.Pd", nipGuru: "198610102023211008", jabGuru: "Guru PJOK" });
 const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
