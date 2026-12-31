@@ -381,6 +381,45 @@
 
 <script>
 const KEY = "pjok_lengkap_v1";
+(function migrateMaskedStudentNames(){
+  try{
+    const rawText=localStorage.getItem(KEY);
+    if(!rawText)return;
+    const raw=JSON.parse(rawText);
+    const nameMap=new Map();
+    const titleSurname=s=>s.toLowerCase().replace(/\b([a-z])/g,(m,c)=>c.toUpperCase()).replace(/-([a-z])/g,(m,c)=>"-"+c.toUpperCase()).replace(/(['’])([a-z])/g,(m,q,c)=>q+c.toUpperCase());
+    const maskName=name=>{
+      const tokens=String(name).trim().split(/\s+/);
+      if(tokens.length<2)return name;
+      const initials=tokens.slice(0,-1).map(t=>{
+        const clean=t.replace(/[.'’]/g,"");
+        return clean ? clean[0].toUpperCase()+"." : "";
+      }).filter(Boolean);
+      return [...initials,titleSurname(tokens.at(-1))].join(" ");
+    };
+    if(raw&&raw.students&&typeof raw.students==="object"){
+      Object.keys(raw.students).forEach(cls=>{
+        if(!Array.isArray(raw.students[cls]))return;
+        raw.students[cls]=raw.students[cls].map(name=>{
+          if(typeof name!=="string")return name;
+          nameMap.set(name,maskName(name));
+          return nameMap.get(name);
+        });
+      });
+    }
+    if(!nameMap.size)return;
+    const migrate=value=>{
+      if(Array.isArray(value))return value.map(migrate);
+      if(value&&typeof value==="object"){
+        const next={};
+        Object.keys(value).forEach(k=>{next[nameMap.get(k)||k]=migrate(value[k]);});
+        return next;
+      }
+      return typeof value==="string"?(nameMap.get(value)||value):value;
+    };
+    localStorage.setItem(KEY,JSON.stringify(migrate(raw)));
+  }catch(e){}
+})();
 const __SEED={
   "app": "PJOK",
   "versi": 19,
