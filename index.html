@@ -6351,6 +6351,19 @@ if(berubah)save()}catch(e){}
 })();
 </script>
 <!-- ===== AKHIR SINKRON ONLINE v2 ===== -->
-
+<script>
+function syncPrintOrientation() {
+  const mode = document.body.dataset.mode || "nilai";
+  const isLandscape = mode === "nilai" || mode === "absen";
+  let styleEl = document.getElementById("pjok-page-orient");
+  if (!styleEl) {
+    styleEl = document.createElement("style");
+    styleEl.id = "pjok-page-orient";
+    document.head.appendChild(styleEl);
+  }
+  styleEl.textContent = `@media print { @page { size: A4 ${isLandscape ? "landscape" : "portrait"}; margin: 8mm; } }`;
+}
+window.addEventListener("beforeprint", syncPrintOrientation);
+</script>
 </body>
 </html>
